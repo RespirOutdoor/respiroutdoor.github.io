@@ -368,8 +368,14 @@
       l.r.decalees.forEach(function (x) { nf.push(Object.assign({ a: l.a, etat: 'Décalée au ' + UI.jourCourt(x.au) + (x.enRetard ? ' · pas encore saisie' : '') }, x)); });
     });
     nf.sort(function (x, y) { return x.date < y.date ? 1 : x.date > y.date ? -1 : 0; });
-    if (nf.length) h = h.replace('<!--alertes-->', '<section class="carte alerte-nf"><h3>⚠ Séances pas réalisées ou décalées</h3><ul class="liste-nf">' + nf.map(function (x) {
-      return '<li><div class="ligne"><b class="espace">' + esc(nomComplet(x.a)) + '</b><button class="discret" data-act="ouvrirAthlete" data-id="' + esc(x.a.id) + '">Voir le plan</button></div>' +
+    // L'entraîneur retire de la liste les alertes déjà vues (enregistré sur cet appareil) ; une alerte revient si l'athlète
+    // change sa déclaration (autre raison, autre message, autre date de report)
+    E.alertesVues = E.alertesVues || {};
+    nf.forEach(function (x) { x.cle = [x.a.id, x.date, x.etat.replace(/ · pas encore saisie$/, ''), x.raison || '', x.message || ''].join('|'); });
+    nf = nf.filter(function (x) { return !E.alertesVues[x.cle]; });
+    if (nf.length) h = h.replace('<!--alertes-->', '<section class="carte alerte-nf"><div class="ligne"><h3 class="espace" style="margin:0">⚠ Séances pas réalisées ou décalées</h3>' +
+      (nf.length > 1 ? '<button class="discret" data-act="alertesToutVu">Tout marquer comme vu</button>' : '') + '</div><ul class="liste-nf">' + nf.map(function (x) {
+      return '<li><div class="ligne"><b class="espace">' + esc(nomComplet(x.a)) + '</b><button class="discret" data-act="ouvrirAthlete" data-id="' + esc(x.a.id) + '">Voir le plan</button><button class="sec" data-act="alerteVue" data-cle="' + esc(x.cle) + '" title="Retirer cette alerte de la liste">Vu ✓</button></div>' +
         '<div class="petit">' + esc(UI.jourCourt(x.date)) + (x.corps ? ' · ' + esc(x.corps) : '') + '</div><div class="petit"><b>' + esc(x.etat) + '</b>' + (x.raison ? ' · ' + esc(x.raison) : '') + '</div>' +
         (x.message ? '<div class="note">« ' + esc(x.message) + ' »</div>' : '') + '</li>';
     }).join('') + '</ul></section>');
@@ -822,6 +828,13 @@
     else if (act === 'nouvelAthlete') ficheAthlete(true);
     else if (act === 'envoyerLien') envoyerLien();
     else if (act === 'msgAthlete') { E.courant = b.dataset.id; sauver(); rendre(); var f = $('#fil'); if (f) f.scrollIntoView({ block: 'nearest' }); }
+    else if (act === 'alerteVue' || act === 'alertesToutVu') {
+      // Alertes vues : retirées de la liste ; les clés de plus de 30 jours sont oubliées (les alertes ne remontent que sur 14 jours)
+      var vues = E.alertesVues = E.alertesVues || {}, jour = auj(), limite = C.addDays(jour, -30);
+      (act === 'alerteVue' ? [b.dataset.cle] : [].map.call(document.querySelectorAll('[data-act="alerteVue"]'), function (x) { return x.dataset.cle; })).forEach(function (k) { vues[k] = jour; });
+      Object.keys(vues).forEach(function (k) { if (vues[k] < limite) delete vues[k]; });
+      sauver(); rendre(); toast(act === 'alerteVue' ? 'Alerte retirée' : 'Alertes retirées');
+    }
     else if (act === 'ouvrirAthlete') { E.courant = b.dataset.id; semaineAffichee = null; sauver(); location.hash = '#/plan'; }
     else if (act === 'editProto') editProto(+b.dataset.i);
     else if (act === 'importXlsx') importXlsx();
