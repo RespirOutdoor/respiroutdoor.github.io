@@ -885,6 +885,22 @@ button.plein { width: 100%; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .b-anneau { background: radial-gradient(closest-side, #14211D 74%, transparent 75% 100%), conic-gradient(var(--vert) calc(var(--p) * 1%), var(--tuile-bord) 0); } }
 :root[data-theme="dark"] .b-anneau { background: radial-gradient(closest-side, #14211D 74%, transparent 75% 100%), conic-gradient(var(--vert) calc(var(--p) * 1%), var(--tuile-bord) 0); }
 
+/* Contrat en cours : carte brillante vert clair, semaine xx/N dans un anneau (vert, orange, rouge selon la fin du contrat) */
+.b-contrat { position: relative; overflow: hidden; display: flex; align-items: center; gap: 16px; color: #FFFFFF; border: 0 !important;
+  background: linear-gradient(150deg, #7CC5B5 0%, #4E9E8E 55%, #3A8376 100%) !important; box-shadow: 0 14px 30px -14px rgba(58, 131, 118, .75), inset 0 1px 0 rgba(255, 255, 255, .45) !important; }
+.b-contrat::before { content: ""; position: absolute; inset: 0 0 55% 0; background: linear-gradient(180deg, rgba(255, 255, 255, .28), rgba(255, 255, 255, 0)); pointer-events: none; }
+.b-contrat > * { position: relative; min-width: 0; }
+.b-contrat .etiq { font-size: .66rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: rgba(255, 255, 255, .9); }
+.b-ct-dates { font-size: 1.02rem; font-weight: 600; margin-top: 4px; line-height: 1.35; } .b-ct-dates b { font-weight: 800; }
+.b-ct-sous { display: block; font-size: .76rem; color: rgba(255, 255, 255, .9); margin-top: 6px; }
+.b-ct-anneau { --p: 0; flex: 0 0 auto; width: 104px; height: 104px; border-radius: 50%; padding: 8px; display: grid; background: conic-gradient(var(--ct) calc(var(--p) * 1%), rgba(255, 255, 255, .3) 0); }
+.b-ct-pill { border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; background: linear-gradient(180deg, #FFFFFF, #EEF7F4);
+  box-shadow: 0 6px 14px -8px rgba(0, 0, 0, .45), inset 0 1px 0 #FFFFFF; font-variant-numeric: tabular-nums; }
+.b-ct-pill b { font-size: 1.6rem; font-weight: 800; line-height: 1; } .b-ct-pill span { font-size: .8rem; font-weight: 700; color: #5C6F6A; }
+.b-contrat.vert { --ct: #B5F5CB; } .b-contrat.vert .b-ct-pill b { color: #16803C; }
+.b-contrat.orange { --ct: #FFB560; } .b-contrat.orange .b-ct-pill b { color: #E06A00; }
+.b-contrat.rouge { --ct: #FF6B80; } .b-contrat.rouge .b-ct-pill b { color: #D0142C; }
+
 /* Ordinateur : grille de 12 colonnes et barre de navigation verticale en pilule */
 @media screen and (min-width: 1100px) {
   body.athlete .bento { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; }
@@ -896,6 +912,7 @@ button.plein { width: 100%; }
   body.athlete .bento > .b-detail { grid-column: 1 / span 7; }
   body.athlete .bento > .b-stats { grid-column: 8 / span 5; }
   body.athlete .bento > .b-chaussures { grid-column: 1 / span 12; }
+  body.athlete .bento > .b-contrat { grid-column: 1 / span 12; }
   body.athlete .b-hero h2 { font-size: 2.1rem; }
   body.athlete .b-hero { background-size: 360px auto, auto !important; background-position: right -50px bottom -26px, 0 0 !important; }
   body.athlete .b-val { font-size: 2rem; }
@@ -3770,6 +3787,18 @@ var UI = (function () {
      Bannière (bonjour, mot du coach), semaine en pastilles, tuiles chiffrées (km, durée, plan suivi, VMA),
      séance du jour, compétition, messages, puis tableau détaillé, stats et chaussures. */
   function kmCourse(j) { return C.seancesDuJour(j).reduce(function (t, x) { return t + (x.code === 'course' && C.isNum(x.km) ? x.km : 0); }, 0); }
+  // Contrat en cours (bas de l'Accueil) : « Du … au … » et semaine xx/N dans un anneau qui se remplit.
+  // Couleur : vert, puis orange sur les 9 dernières semaines, rouge sur les 4 dernières (52 semaines : 1–43 / 44–48 / 49–52)
+  function zoneContrat(sem, n) { return sem > n - 4 ? 'rouge' : sem > n - 9 ? 'orange' : 'vert'; }
+  function carteContrat(a, aj) {
+    var n = a.contratSemaines, sem = UI.semaineDe(a, aj);
+    if (!a.debut || !(n > 0) || !(sem >= 1) || sem > n) return '';
+    var fin = C.isValidISODate(a.fin) ? a.fin : C.addDays(a.debut, n * 7 - 1), reste = n - sem;
+    return '<section class="carte b-contrat ' + zoneContrat(sem, n) + '"><div class="b-ct-anneau" style="--p:' + Math.round(sem / n * 100) + '" role="img" aria-label="Semaine ' + sem + ' sur ' + n + '">' +
+      '<span class="b-ct-pill"><b>' + sem + '</b><span>/' + n + '</span></span></div>' +
+      '<div><span class="etiq">Contrat en cours</span><div class="b-ct-dates">Du <b>' + C.formatDateFR(a.debut) + '</b><br>au <b>' + C.formatDateFR(fin) + '</b></div>' +
+      '<span class="b-ct-sous">Semaine ' + sem + ' sur ' + n + ' · ' + (reste ? reste + ' semaine' + (reste > 1 ? 's' : '') + ' restante' + (reste > 1 ? 's' : '') : 'dernière semaine') + '</span></div></section>';
+  }
   function vueAccueil(m) {
     var a = A.athlete, aj = auj(), j = a.jours[aj] || {}, lun = C.weekStart(aj), sem = UI.semaineDe(a, aj);
     var bil = C.bilanPeriode(a, lun, C.addDays(lun, 6), aj);
@@ -3839,6 +3868,7 @@ var UI = (function () {
       return '<tr><td>' + esc(r.libelle) + '</td><td class="num"><b>' + esc(r.texte).replace(' sur ', '</b><span class="ecart">sur ') + (r.texte.indexOf(' sur ') >= 0 ? '</span>' : '</b>') + '</td><td class="num">' + (r.cle === 'semaine' ? '<span class="ecart">sem. du</span>' : '') + C.formatDateFR(r.date).slice(0, 5) + '</td></tr>';
     }).join('') + '</tbody></table></div><p class="muet petit">Calculés uniquement à partir de tes séances saisies. Les allures sont des allures moyennes de séance.</p>' : '<p class="muet">Tes records apparaîtront ici dès tes premières séances saisies.</p>') + '</section>';
     h += '<div class="b-chaussures">' + carteChaussures(a) + '</div>';
+    h += carteContrat(a, aj);
     m.innerHTML = h + '</div>';
   }
 

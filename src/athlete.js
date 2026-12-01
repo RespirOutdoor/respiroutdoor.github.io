@@ -309,6 +309,18 @@
      Bannière (bonjour, mot du coach), semaine en pastilles, tuiles chiffrées (km, durée, plan suivi, VMA),
      séance du jour, compétition, messages, puis tableau détaillé, stats et chaussures. */
   function kmCourse(j) { return C.seancesDuJour(j).reduce(function (t, x) { return t + (x.code === 'course' && C.isNum(x.km) ? x.km : 0); }, 0); }
+  // Contrat en cours (bas de l'Accueil) : « Du … au … » et semaine xx/N dans un anneau qui se remplit.
+  // Couleur : vert, puis orange sur les 9 dernières semaines, rouge sur les 4 dernières (52 semaines : 1–43 / 44–48 / 49–52)
+  function zoneContrat(sem, n) { return sem > n - 4 ? 'rouge' : sem > n - 9 ? 'orange' : 'vert'; }
+  function carteContrat(a, aj) {
+    var n = a.contratSemaines, sem = UI.semaineDe(a, aj);
+    if (!a.debut || !(n > 0) || !(sem >= 1) || sem > n) return '';
+    var fin = C.isValidISODate(a.fin) ? a.fin : C.addDays(a.debut, n * 7 - 1), reste = n - sem;
+    return '<section class="carte b-contrat ' + zoneContrat(sem, n) + '"><div class="b-ct-anneau" style="--p:' + Math.round(sem / n * 100) + '" role="img" aria-label="Semaine ' + sem + ' sur ' + n + '">' +
+      '<span class="b-ct-pill"><b>' + sem + '</b><span>/' + n + '</span></span></div>' +
+      '<div><span class="etiq">Contrat en cours</span><div class="b-ct-dates">Du <b>' + C.formatDateFR(a.debut) + '</b><br>au <b>' + C.formatDateFR(fin) + '</b></div>' +
+      '<span class="b-ct-sous">Semaine ' + sem + ' sur ' + n + ' · ' + (reste ? reste + ' semaine' + (reste > 1 ? 's' : '') + ' restante' + (reste > 1 ? 's' : '') : 'dernière semaine') + '</span></div></section>';
+  }
   function vueAccueil(m) {
     var a = A.athlete, aj = auj(), j = a.jours[aj] || {}, lun = C.weekStart(aj), sem = UI.semaineDe(a, aj);
     var bil = C.bilanPeriode(a, lun, C.addDays(lun, 6), aj);
@@ -378,6 +390,7 @@
       return '<tr><td>' + esc(r.libelle) + '</td><td class="num"><b>' + esc(r.texte).replace(' sur ', '</b><span class="ecart">sur ') + (r.texte.indexOf(' sur ') >= 0 ? '</span>' : '</b>') + '</td><td class="num">' + (r.cle === 'semaine' ? '<span class="ecart">sem. du</span>' : '') + C.formatDateFR(r.date).slice(0, 5) + '</td></tr>';
     }).join('') + '</tbody></table></div><p class="muet petit">Calculés uniquement à partir de tes séances saisies. Les allures sont des allures moyennes de séance.</p>' : '<p class="muet">Tes records apparaîtront ici dès tes premières séances saisies.</p>') + '</section>';
     h += '<div class="b-chaussures">' + carteChaussures(a) + '</div>';
+    h += carteContrat(a, aj);
     m.innerHTML = h + '</div>';
   }
 

@@ -869,6 +869,22 @@ button.plein { width: 100%; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .b-anneau { background: radial-gradient(closest-side, #14211D 74%, transparent 75% 100%), conic-gradient(var(--vert) calc(var(--p) * 1%), var(--tuile-bord) 0); } }
 :root[data-theme="dark"] .b-anneau { background: radial-gradient(closest-side, #14211D 74%, transparent 75% 100%), conic-gradient(var(--vert) calc(var(--p) * 1%), var(--tuile-bord) 0); }
 
+/* Contrat en cours : carte brillante vert clair, semaine xx/N dans un anneau (vert, orange, rouge selon la fin du contrat) */
+.b-contrat { position: relative; overflow: hidden; display: flex; align-items: center; gap: 16px; color: #FFFFFF; border: 0 !important;
+  background: linear-gradient(150deg, #7CC5B5 0%, #4E9E8E 55%, #3A8376 100%) !important; box-shadow: 0 14px 30px -14px rgba(58, 131, 118, .75), inset 0 1px 0 rgba(255, 255, 255, .45) !important; }
+.b-contrat::before { content: ""; position: absolute; inset: 0 0 55% 0; background: linear-gradient(180deg, rgba(255, 255, 255, .28), rgba(255, 255, 255, 0)); pointer-events: none; }
+.b-contrat > * { position: relative; min-width: 0; }
+.b-contrat .etiq { font-size: .66rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: rgba(255, 255, 255, .9); }
+.b-ct-dates { font-size: 1.02rem; font-weight: 600; margin-top: 4px; line-height: 1.35; } .b-ct-dates b { font-weight: 800; }
+.b-ct-sous { display: block; font-size: .76rem; color: rgba(255, 255, 255, .9); margin-top: 6px; }
+.b-ct-anneau { --p: 0; flex: 0 0 auto; width: 104px; height: 104px; border-radius: 50%; padding: 8px; display: grid; background: conic-gradient(var(--ct) calc(var(--p) * 1%), rgba(255, 255, 255, .3) 0); }
+.b-ct-pill { border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; background: linear-gradient(180deg, #FFFFFF, #EEF7F4);
+  box-shadow: 0 6px 14px -8px rgba(0, 0, 0, .45), inset 0 1px 0 #FFFFFF; font-variant-numeric: tabular-nums; }
+.b-ct-pill b { font-size: 1.6rem; font-weight: 800; line-height: 1; } .b-ct-pill span { font-size: .8rem; font-weight: 700; color: #5C6F6A; }
+.b-contrat.vert { --ct: #B5F5CB; } .b-contrat.vert .b-ct-pill b { color: #16803C; }
+.b-contrat.orange { --ct: #FFB560; } .b-contrat.orange .b-ct-pill b { color: #E06A00; }
+.b-contrat.rouge { --ct: #FF6B80; } .b-contrat.rouge .b-ct-pill b { color: #D0142C; }
+
 /* Ordinateur : grille de 12 colonnes et barre de navigation verticale en pilule */
 @media screen and (min-width: 1100px) {
   body.athlete .bento { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; }
@@ -880,6 +896,7 @@ button.plein { width: 100%; }
   body.athlete .bento > .b-detail { grid-column: 1 / span 7; }
   body.athlete .bento > .b-stats { grid-column: 8 / span 5; }
   body.athlete .bento > .b-chaussures { grid-column: 1 / span 12; }
+  body.athlete .bento > .b-contrat { grid-column: 1 / span 12; }
   body.athlete .b-hero h2 { font-size: 2.1rem; }
   body.athlete .b-hero { background-size: 360px auto, auto !important; background-position: right -50px bottom -26px, 0 0 !important; }
   body.athlete .b-val { font-size: 2rem; }
